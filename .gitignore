@@ -1,0 +1,19 @@
+# Simulation outputs
+*.vcd
+*.fsdb
+*.vpd
+*.log
+*.key
+*.tmp
+
+# VCS generated files
+simv
+simv.daidir/
+simv.vdb/
+csrc/
+DVEfiles/
+vc_hdrs.h
+
+# Regression outputs
+logs/
+/ahb-to-apb_backup.tar.gz
