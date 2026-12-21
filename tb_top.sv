@@ -1,3 +1,17 @@
+import uvm_pkg::*;
+`include "uvm_macros.svh"
+
+import AhbGlobalPackage::*;
+import AhbMasterPackage::*;
+import AhbMasterSequencePackage::*;
+
+import apb_global_pkg::*;
+import apb_slave_pkg::*;
+import apb_slave_seq_pkg::*;
+
+`include "bridge_env.sv"
+`include "bridge_base_test.sv"
+
 module tb_top;
 
   //====================================================
@@ -122,21 +136,17 @@ module tb_top;
   // 7. Reset Generation
   //====================================================
 
-  initial begin
-
-    hresetn = 0;
-    preset_n = 0;
-
-    // Hold reset for a few clock cycles
-    repeat(5) @(posedge hclk);
-
-    hresetn = 1;
-
-    repeat(3) @(posedge pclk);
-
-    preset_n = 1;
-
-  end
+initial begin
+  hresetn  = 1;
+  preset_n = 1;
+  #2;
+  hresetn  = 0;
+  preset_n = 0;
+  repeat(5) @(posedge hclk);
+  hresetn = 1;
+  repeat(3) @(posedge pclk);
+  preset_n = 1;
+end
 
 
   //====================================================
@@ -148,13 +158,21 @@ module tb_top;
     $dumpvars(0, tb_top);
   end
 
+//====================================================
+// 9. Start test
+//====================================================
+
+  initial begin
+    run_test(); // Or run_test(); if passing +UVM_TESTNAME on command line
+  end
+
   //====================================================
-  // 9. Simulation Timeout
+  // 10. Simulation Timeout
   //====================================================
 
   initial begin
     #1000;
-    $display("SIMULATION TIMEOUT - SANITY RUN COMPLETED");
+    $display("SIMULATION TIMEOUT");
     $finish;
   end
 

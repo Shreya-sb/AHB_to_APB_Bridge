@@ -1,9 +1,10 @@
-
 #=========================================================
 # AHB-Lite to APB4 Bridge Verification
 # Simulator : Synopsys VCS
 # UVM       : UVM 1.2
 #=========================================================
+
+.RECIPEPREFIX := >
 
 VCS = vcs
 SIMV = simv
@@ -22,40 +23,42 @@ all: test
 
 # Compile
 compile:
-	@mkdir -p $(LOG_DIR)
-	$(VCS) $(VCS_FLAGS) -f $(FILELIST) -top $(TOP) -o $(SIMV) -l $(LOG_DIR)/compile.log
+>@mkdir -p $(LOG_DIR)
+>$(VCS) $(VCS_FLAGS) -f $(FILELIST) -top $(TOP) -o $(SIMV) -l $(LOG_DIR)/compile.log
 
 # Run selected UVM test
 run:
-	@if [ ! -x ./$(SIMV) ]; then \
-		echo "ERROR: simv not found. Run make compile first."; \
-		exit 1; \
-	fi
-	./$(SIMV) +UVM_TESTNAME=$(TEST) -l $(LOG_DIR)/$(TEST).log
+>@mkdir -p $(LOG_DIR)
+>@if [ ! -x ./$(SIMV) ]; then \
+>    echo "ERROR: simv not found. Run make compile first."; \
+>    exit 1; \
+>fi
+>./$(SIMV) +UVM_TESTNAME=$(TEST) -l $(LOG_DIR)/$(TEST).log
 
 # Compile and run
-test: compile run
+test: compile
+>$(MAKE) run TEST=$(TEST)
 
 # Clean generated files
 clean:
-	rm -rf $(SIMV) $(SIMV).daidir csrc
-	rm -rf $(LOG_DIR)
-	rm -f *.vcd *.fsdb ucli.key novas_dump.log
+>rm -rf $(SIMV) $(SIMV).daidir csrc
+>rm -rf $(LOG_DIR)
+>rm -f *.vcd *.fsdb ucli.key novas_dump.log
 
 # Check project size
 size:
-	du -sh .
+>du -sh .
 
 # Check filesystem space
 space:
-	df -h .
+>df -h .
 
 # Help
 help:
-	@echo "Available commands:"
-	@echo "make compile"
-	@echo "make run TEST=<test_name>"
-	@echo "make test TEST=<test_name>"
-	@echo "make clean"
-	@echo "make size"
-	@echo "make space"
+>@echo "make compile"
+>@echo "make run TEST=test_name"
+>@echo "make test TEST=test_name"
+>@echo "make clean"
+>@echo "make size"
+>@echo "make space"
+
