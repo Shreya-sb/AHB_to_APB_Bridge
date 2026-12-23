@@ -8,7 +8,7 @@ import AhbMasterSequencePackage::*;
 import apb_global_pkg::*;
 import apb_slave_pkg::*;
 import apb_slave_seq_pkg::*;
-
+`include "ahb_apb_scb.sv"
 `include "bridge_env.sv"
 `include "bridge_base_test.sv"
 
