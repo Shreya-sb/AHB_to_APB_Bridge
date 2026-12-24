@@ -69,20 +69,39 @@ interface apb_slave_monitor_bfm (input bit pclk,
   //  apb_cfg_packet  - Handle for apb_transfer_cfg_s class
   //-------------------------------------------------------
   task sample_data (output apb_transfer_char_s apb_data_packet, input apb_transfer_cfg_s apb_cfg_packet);
-    @(negedge pclk);
-    
+$display("1. ENTERED sample_data at %0t", $time);
+
+@(negedge pclk);
+
+$display("2. PCLK NEGEDGE DETECTED at %0t", $time);
+$display("3. PSEL=%b PENABLE=%b PREADY=%b",
+         psel, penable, pready);  
+  `uvm_info(name,$sformatf("Monitor values: PSEL=%b PENABLE=%b PREADY=%b",psel, penable, pready),UVM_LOW)
+
     while(psel === 1'bX) begin
       @(negedge pclk);
+      `uvm_info(name, "Waiting for valid PSEL", UVM_LOW)
       `uvm_info(name, $sformatf("Inside while loop PSEL"), UVM_HIGH)
     end
 
-    while(psel !==1 || penable !==1 || pready !==1) begin
+   /* while(psel !==1 || penable !==1 || pready !==1) begin
     `uvm_info(name, $sformatf("Inside while loop: SLAVE[%0d] penable =%0d, pready=%0d, psel=%0b ", 
                               apb_cfg_packet.slave_id, penable, pready, psel), UVM_HIGH)
       @(negedge pclk);
     end
     `uvm_info(name, $sformatf("After while loop: penable =%0d, pready=%0d, psel=%0d ", penable, pready, psel), UVM_HIGH)
+    `uvm_info(name, "APB ACCESS COMPLETED - SAMPLING TRANSACTION", UVM_LOW)*/
 
+ while(psel !== 1 || penable !== 1 || pready !== 1) begin
+
+  $display("WAITING FOR APB: time=%0t PSEL=%b PENABLE=%b PREADY=%b",
+           $time, psel, penable, pready);
+
+  @(negedge pclk);
+
+end
+
+$display("APB TRANSFER DETECTED at %0t", $time); 
     apb_data_packet.pselx[0] = psel;
     apb_data_packet.pslverr  = pslverr;
     apb_data_packet.pprot    = pprot;

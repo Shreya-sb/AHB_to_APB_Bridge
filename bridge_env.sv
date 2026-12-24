@@ -10,6 +10,8 @@ class bridge_env extends uvm_env;
     apb_slave_agent        apb_slave_agent_h;
     apb_slave_agent_config apb_slave_cfg_h;
     ahb_apb_scoreboard ahb_apb_scoreboard_h;
+   //ahb_apb_scoreboard_1 ahb_apb_scoreboard_h;
+
     function new(string name = "bridge_env", uvm_component parent = null);
       super.new(name, parent);
     endfunction
@@ -42,7 +44,7 @@ class bridge_env extends uvm_env;
     ahb_apb_scoreboard_h =ahb_apb_scoreboard::type_id::create("ahb_apb_scoreboard_h", this);
     endfunction
 
-   function void connect_phase(uvm_phase phase);
+/*   function void connect_phase(uvm_phase phase);
      super.connect_phase(phase);
 
     // Connect AHB master monitor to AHB scoreboard FIFO.
@@ -51,5 +53,15 @@ class bridge_env extends uvm_env;
     // Connect APB slave monitor to APB scoreboard FIFO.
     apb_slave_agent_h.apb_slave_mon_proxy_h.apb_slave_analysis_port.connect(ahb_apb_scoreboard_h.apb_fifo.analysis_export ) ;
 
-   endfunction : connect_phase
+  endfunction : connect_phase*/
+
+
+  function void connect_phase(uvm_phase phase);
+    super.connect_phase(phase);
+    // AHB monitor -> Scoreboard
+    ahb_master_agent_h.ahbMasterMonitorProxy.ahbMasterAnalysisPort.connect(ahb_apb_scoreboard_h.ahb_export);
+    // APB monitor -> Scoreboard
+    apb_slave_agent_h.apb_slave_mon_proxy_h.apb_slave_analysis_port.connect(ahb_apb_scoreboard_h.apb_export);
+  endfunction
+
 endclass : bridge_env

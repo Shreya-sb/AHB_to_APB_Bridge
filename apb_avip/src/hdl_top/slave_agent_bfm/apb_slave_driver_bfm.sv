@@ -114,7 +114,7 @@ interface apb_slave_driver_bfm (input bit pclk,
   // Samples the data or drives the data to master based
   // on pwrite signal
   //-------------------------------------------------------
-  task wait_for_access_state(inout apb_transfer_char_s data_packet);
+/*  task wait_for_access_state(inout apb_transfer_char_s data_packet);
     @(posedge pclk);
     `uvm_info(name,$sformatf("WAITING FOR ACCESS STATE - no_of_wait_states=%0d",data_packet.no_of_wait_states),UVM_HIGH);
 
@@ -136,8 +136,33 @@ interface apb_slave_driver_bfm (input bit pclk,
     // TODO(mshariff): 
     pslverr <= data_packet.pslverr;
 
-  endtask: wait_for_access_state
+  endtask: wait_for_access_state*/
 
+task wait_for_access_state(inout apb_transfer_char_s data_packet);
+
+  $display("DEBUG 1: ENTERED wait_for_access_state at %0t", $time);
+
+  @(posedge pclk);
+
+  $display("DEBUG 2: PCLK EDGE at %0t", $time);
+  $display("DEBUG: no_of_wait_states = %0d",data_packet.no_of_wait_states);
+  repeat(data_packet.no_of_wait_states) begin
+    $display("DEBUG: INSIDE WAIT STATE");
+   @(posedge pclk);
+    pready <= 0;
+  end
+  $display("DEBUG: EXITED REPEAT");
+  pready <= 1;
+
+  $display("DEBUG 3: PREADY ASSERTED at %0t, PREADY=%b",
+           $time, pready);
+
+  if(data_packet.pwrite == READ)
+    prdata <= data_packet.prdata;
+
+  pslverr <= data_packet.pslverr;
+
+endtask
 endinterface : apb_slave_driver_bfm
 
 `endif
