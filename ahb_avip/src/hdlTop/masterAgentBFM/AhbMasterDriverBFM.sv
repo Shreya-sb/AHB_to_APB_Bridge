@@ -53,7 +53,7 @@ interface AhbMasterDriverBFM (input  bit   hclk,
     end
   endtask: driveToBFM
 
-  task driveSingleTransfer(inout ahbTransferCharStruct dataPacket,input ahbTransferConfigStruct configPacket);
+/*  task driveSingleTransfer(inout ahbTransferCharStruct dataPacket,input ahbTransferConfigStruct configPacket);
     `uvm_info("INSIDESINGLETRANSFER","BFM",UVM_LOW);
 
     `uvm_info(name,$sformatf("DRIVING THE Single Transfer"),UVM_LOW)
@@ -85,6 +85,95 @@ interface AhbMasterDriverBFM (input  bit   hclk,
     end
     driveIdle();
   endtask
+*/
+
+
+task driveSingleTransfer(
+    inout ahbTransferCharStruct dataPacket,
+    input ahbTransferConfigStruct configPacket
+);
+
+    `uvm_info("INSIDESINGLETRANSFER", "BFM", UVM_LOW);
+
+    `uvm_info(name, "DRIVING SINGLE TRANSFER", UVM_LOW)
+
+    // ------------------------------------
+    // 1. Drive address and control signals
+    // ------------------------------------
+    haddr     <= dataPacket.haddr;
+    hburst    <= dataPacket.hburst;
+    hmastlock <= dataPacket.hmastlock;
+    hprot     <= dataPacket.hprot;
+    hsize     <= dataPacket.hsize;
+    hnonsec   <= dataPacket.hnonsec;
+    hexcl     <= dataPacket.hexcl;
+    hmaster   <= dataPacket.hmaster;
+    htrans    <= dataPacket.htrans;
+    hwstrb    <= dataPacket.hwstrb[0];
+    hwrite    <= dataPacket.hwrite;
+    hselx     <= 1'b1;
+
+    // ------------------------------------
+    // 2. Wait until address is accepted
+    // ------------------------------------
+    do begin
+        @(posedge hclk);
+    end while (hready !== 1'b1);
+
+    `uvm_info(name, "AHB ADDRESS ACCEPTED", UVM_LOW)
+
+    // ------------------------------------
+    // 3. Drive data phase
+    // ------------------------------------
+    hwdata <= dataPacket.hwrite ?
+              maskingStrobe(dataPacket.hwdata[0],
+                            dataPacket.hwstrb[0]) : '0;
+
+    // Address phase is complete.
+    // Do not allow the same address to be
+    // interpreted as another transfer.
+    hselx <= '0;
+    htrans <= IDLE;
+    haddr  <= '0;
+
+    // ------------------------------------
+    // 4. Wait until bridge becomes busy
+    // ------------------------------------
+    do begin
+        @(posedge hclk);
+    end while (hready !== 1'b0);
+
+    // ------------------------------------
+    // 5. Wait for transaction completion
+    // ------------------------------------
+    do begin
+        @(posedge hclk);
+    end while (hready !== 1'b1);
+
+    `uvm_info(name, "AHB TRANSFER COMPLETED", UVM_LOW)
+
+    // ------------------------------------
+    // 6. Capture response
+    // ------------------------------------
+    if (hresp == 1'b1) begin
+        `uvm_info(name,
+          $sformatf("ERROR Response at Address: %0h",
+                    dataPacket.haddr), UVM_LOW);
+    end
+    else if (!dataPacket.hwrite) begin
+        `uvm_info(name,
+          $sformatf("Read Data: %0h from Address: %0h",
+                    hrdata, dataPacket.haddr), UVM_LOW);
+    end
+    else begin
+        `uvm_info(name,
+          $sformatf("Write Data: %0h to Address: %0h",
+                    hwdata, dataPacket.haddr), UVM_LOW);
+    end
+
+    hwdata <= '0;
+
+endtask
 
   task driveBurstTransfer(inout ahbTransferCharStruct dataPacket,input ahbTransferConfigStruct configPacket);
     int burst_length;

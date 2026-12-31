@@ -15,7 +15,7 @@ class bridge_base_test extends uvm_test;
     env = bridge_env::type_id::create("env", this);
   endfunction
 
-  task run_phase(uvm_phase phase);
+/*  task run_phase(uvm_phase phase);
     apb_slave_32b_write_seq apb_slv_seq;
     AhbMasterSequence       ahb_seq;
 
@@ -48,7 +48,93 @@ class bridge_base_test extends uvm_test;
     #100;
     disable apb_responder;
     phase.drop_objection(this);
-  endtask
+  endtask*/
+
+
+task run_phase(uvm_phase phase);
+
+  apb_slave_32b_write_seq apb_slv_seq;
+
+  AhbMasterSequence ahb_write_seq;
+  AhbMasterSequence ahb_read_seq;
+
+  phase.raise_objection(this);
+
+  // ------------------------------------------------
+  // 1. Start APB Slave Responder
+  // ------------------------------------------------
+  fork : apb_responder
+    forever begin
+      apb_slv_seq =
+        apb_slave_32b_write_seq::type_id::create("apb_slv_seq");
+
+      apb_slv_seq.start(env.apb_slave_agent_h.apb_slave_seqr_h);
+    end
+  join_none
+
+  // ------------------------------------------------
+  // 2. AHB WRITE TRANSACTION
+  // ------------------------------------------------
+  `uvm_info(get_type_name(), "STARTING AHB WRITE", UVM_LOW)
+
+  ahb_write_seq =
+    AhbMasterSequence::type_id::create("ahb_write_seq");
+
+  if (!ahb_write_seq.randomize() with {
+    hselxSeq  == 1;
+    haddrSeq  == 32'h00089DF0;
+    hsizeSeq  == WORD;
+    hwriteSeq == 1;
+    htransSeq == NONSEQ;
+    hburstSeq == SINGLE;
+
+    foreach (busyControlSeq[i])
+      busyControlSeq[i] == 0;
+  }) begin
+    `uvm_fatal(get_type_name(), "AHB WRITE randomization failed")
+  end
+
+  ahb_write_seq.start(env.ahb_master_agent_h.ahbMasterSequencer);
+
+  `uvm_info(get_type_name(), "AHB WRITE COMPLETED", UVM_LOW)
+
+  // Allow write transaction to complete through APB
+  #100;
+
+  // ------------------------------------------------
+  // 3. AHB READ TRANSACTION
+  // ------------------------------------------------
+  `uvm_info(get_type_name(), "STARTING AHB READ", UVM_LOW)
+
+  ahb_read_seq =
+    AhbMasterSequence::type_id::create("ahb_read_seq");
+
+  if (!ahb_read_seq.randomize() with {
+    hselxSeq  == 1;
+    haddrSeq  == 32'h00089DF0;
+    hsizeSeq  == WORD;
+    hwriteSeq == 0;
+    htransSeq == NONSEQ;
+    hburstSeq == SINGLE;
+
+    foreach (busyControlSeq[i])
+      busyControlSeq[i] == 0;
+  }) begin
+    `uvm_fatal(get_type_name(), "AHB READ randomization failed")
+  end
+
+  ahb_read_seq.start(env.ahb_master_agent_h.ahbMasterSequencer);
+
+  `uvm_info(get_type_name(), "AHB READ COMPLETED", UVM_LOW)
+
+  // Allow APB response and monitor capture to finish
+  #100;
+
+  disable apb_responder;
+
+  phase.drop_objection(this);
+
+endtask
 
 endclass : bridge_base_test
 

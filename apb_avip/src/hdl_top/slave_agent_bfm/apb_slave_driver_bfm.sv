@@ -68,7 +68,7 @@ interface apb_slave_driver_bfm (input bit pclk,
   // Task: wait_for_setup_state
   // Samples the required data and sends back to the proxy
   //-------------------------------------------------------
-  task wait_for_setup_state(output apb_transfer_char_s data_packet);
+  /*task wait_for_setup_state(output apb_transfer_char_s data_packet);
     @(posedge pclk);
     
     `uvm_info(name,$sformatf("WAITING FOR SETUP STATE"),UVM_HIGH)
@@ -108,6 +108,42 @@ interface apb_slave_driver_bfm (input bit pclk,
     // Get the required READ data and PSLVERR
 
   endtask: wait_for_setup_state
+*/
+
+
+task wait_for_setup_state(output apb_transfer_char_s data_packet);
+
+  // Wait for a proper APB SETUP phase
+  @(negedge pclk);
+
+  while ((psel !== 1'b1) || (penable !== 1'b0)) begin
+    @(negedge pclk);
+  end
+
+  // Clear response signals for the new transaction
+  pready  <= 0;
+  pslverr <= 0;
+
+  $display("APB SETUP DETECTED at %0t", $time);
+  $display("PSEL=%b PENABLE=%b PWRITE=%b PADDR=%h",
+           psel, penable, pwrite, paddr);
+
+  // Sample actual APB request
+  data_packet.pselx  = psel;
+  data_packet.paddr  = paddr;
+  data_packet.pwrite = pwrite;
+  data_packet.prdata = 0;
+  data_packet.pwdata = 0;
+
+  if (pwrite == WRITE) begin
+    data_packet.pwdata = pwdata;
+    data_packet.pstrb  = pstrb;
+  end
+
+  data_packet.pprot = pprot;
+
+endtask
+
 
   //-------------------------------------------------------
   // Task: wait_for_access_state

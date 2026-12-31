@@ -376,11 +376,11 @@ saveWaveformStat = TRUE
 savePropStat = FALSE
 savePropDtl = TRUE
 [QtDialog]
-QwWarnMsgDlg = 406,490,600,250
-openFileDlg = 128,127,602,483
-QwInfoMsgDlg = 317,333,750,250
+QwWarnMsgDlg = 442,490,600,250
+openFileDlg = 382,144,602,483
+QwInfoMsgDlg = 347,490,750,250
 qWaveSignalDialog = 283,146,800,479
-QwUserAskDlg = 551,602,324,134
+QwUserAskDlg = 596,606,324,134
 [Relationship]
 hideRecursiceNode = FALSE
 [Session Cache]
@@ -708,7 +708,7 @@ scope_to_save_with_macro
 open_file_dir
 open_rc_file_dir
 getSignalForm = 283 146 800 479 245 381 505 183
-viewPort = 0 25 1366 406 100 65
+viewPort = 0 25 1366 265 142 65
 signalSpacing = 5
 digitalSignalHeight = 15
 analogSignalHeight = 98
@@ -1349,7 +1349,7 @@ AddImportArgument = FALSE
 LineBreakWithScope = TRUE
 StopAfterCompileOption = -s
 [wave.0]
-viewPort = 0 25 1366 406 100 65
+viewPort = 0 25 1366 265 142 65
 [wave.1]
 viewPort = 127 219 960 332 100 65
 [wave.2]

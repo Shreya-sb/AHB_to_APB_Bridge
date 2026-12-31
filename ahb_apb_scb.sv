@@ -189,48 +189,6 @@ class ahb_apb_scoreboard extends uvm_scoreboard;
     apb_export = new("apb_export", this);
   endfunction
 
-
-  // Collect AHB transactions
- /* function void write_ahb(AhbMasterTransaction tr);
-    AhbMasterTransaction temp;
-
-    $cast(temp, tr.clone());
-    ahb_queue.push_back(temp);
-
-    `uvm_info("SCB", "AHB transaction received", UVM_MEDIUM)
-  endfunction*/
-// Collect and display AHB transactions
-/*function void write_ahb(AhbMasterTransaction tr);
-
-  AhbMasterTransaction temp;
-
-  $cast(temp, tr.clone());
-  ahb_queue.push_back(temp);
-
-  $display("\n======================================");
-  $display("       AHB TRANSACTION RECEIVED");
-  $display("======================================");
-  $display("AHB ADDRESS : %08h", tr.haddr);
-  $display("HTRANS      : %b", tr.htrans);
-  $display("HWRITE      : %0b", tr.hwrite);
-
-  if (tr.hwdata.size() > 0)
-    $display("HWDATA      : %08h", tr.hwdata[0]);
-  else
-    $display("HWDATA      : Not available");
-
-  if (tr.hrdata.size() > 0)
-    $display("HRDATA      : %08h", tr.hrdata[0]);
-  else
-    $display("HRDATA      : Not available");
-
-  $display("HSELX       : %b", tr.hselx);
-  $display("======================================\n");
-
-  `uvm_info("SCB", "AHB transaction received", UVM_MEDIUM)
-
-endfunction*/
-
 function void write_ahb(AhbMasterTransaction tr);
 
   AhbMasterTransaction temp;
@@ -239,6 +197,14 @@ function void write_ahb(AhbMasterTransaction tr);
       (tr.htrans != ahbTransferEnum'(2'b11)))
     return;
 
+ // If HWDATA is available, update the latest
+  // address transaction instead of adding a new entry.
+  if (tr.hwdata.size() > 0 && ahb_queue.size() > 0) begin
+    ahb_queue[ahb_queue.size()-1].hwdata = tr.hwdata;
+    `uvm_info("AHB_SCB", $sformatf("Updated HWDATA = %08h",tr.hwdata[0]), UVM_LOW)
+  end
+
+  else begin
   $cast(temp, tr.clone());
   ahb_queue.push_back(temp);
 
@@ -248,7 +214,7 @@ function void write_ahb(AhbMasterTransaction tr);
   $display("AHB ADDRESS : %08h", tr.haddr);
   $display("HTRANS      : %b", tr.htrans);
   $display("HWRITE      : %0b", tr.hwrite);
-
+  $display("HRESP       : %0b", tr.hresp);
   if (tr.hwdata.size() > 0)
     $display("HWDATA      : %08h", tr.hwdata[0]);
   else
@@ -256,24 +222,21 @@ function void write_ahb(AhbMasterTransaction tr);
 
   $display("HSELX       : %b", tr.hselx);
   $display("======================================\n");
-
+end
 endfunction
 
-  // Collect APB transactions
- /* function void write_apb(apb_slave_tx tr);
-    apb_slave_tx temp;
-
-    $cast(temp, tr.clone());
-    apb_queue.push_back(temp);
-
-    `uvm_info("SCB", "APB transaction received", UVM_MEDIUM)
-  endfunction*/
 
 function void write_apb(apb_slave_tx tr);
 
   apb_slave_tx temp;
 
   $cast(temp, tr.clone());
+  $display("========== APB SCOREBOARD DEBUG ==========");
+$display("PADDR  = %08h", tr.paddr);
+$display("PRDATA = %08h", tr.prdata);
+$display("PWDATA = %08h", tr.pwdata);
+$display("PREADY = %0b", tr.pready);
+$display("==========================================");
   apb_queue.push_back(temp);
 
   $display("\n======================================");
@@ -284,7 +247,7 @@ function void write_apb(apb_slave_tx tr);
   $display("PWDATA      : %08h", tr.pwdata);
   $display("PRDATA      : %08h", tr.prdata);
   $display("PSEL        : %0b", tr.psel);
-  $display("PREADY      : %0b", tr.pready);
+  $display("PSLVERR     : %0b", tr.pslverr); 
   $display("======================================\n");
 
 endfunction
@@ -313,30 +276,15 @@ function void report_phase(uvm_phase phase);
 
   for (int i = 0; i < count; i++) begin
 
-    if ((ahb_queue[i].haddr == apb_queue[i].paddr) &&
-        (bit'(ahb_queue[i].hwrite) == bit'(apb_queue[i].pwrite)) &&
-        (apb_queue[i].psel == 1'b1)) begin
-
+    if ((ahb_queue[i].haddr == apb_queue[i].paddr) && (bit'(ahb_queue[i].hwrite) == bit'(apb_queue[i].pwrite)) && (apb_queue[i].psel == 1'b1) && (apb_queue[i].pslverr == 1'b0)) begin
       row_pass++;
 
-      $display("| %2d | %08h | %08h |     %0b     |     %0b     | PASS   |",
-               i + 1,
-               ahb_queue[i].haddr,
-               apb_queue[i].paddr,
-               ahb_queue[i].hwrite,
-               apb_queue[i].pwrite);
-
+      $display("| %2d | %08h | %08h |     %0b     |     %0b     |  %08h  |  %08h  |   PASS   |",i + 1,ahb_queue[i].haddr,apb_queue[i].paddr,ahb_queue[i].hwrite,apb_queue[i].pwrite,(ahb_queue[i].hwdata.size() > 0) ?ahb_queue[i].hwdata[0] : 32'h0,apb_queue[i].pwdata);
     end
     else begin
 
       row_fail++;
-
-      $display("| %2d | %08h | %08h |     %0b     |     %0b     | FAIL   |",
-               i + 1,
-               ahb_queue[i].haddr,
-               apb_queue[i].paddr,
-               ahb_queue[i].hwrite,
-               apb_queue[i].pwrite);
+      $display("| %2d | %08h | %08h |     %0b     |     %0b     | FAIL   |",i + 1,ahb_queue[i].haddr,apb_queue[i].paddr,ahb_queue[i].hwrite,apb_queue[i].pwrite);
 
     end
 

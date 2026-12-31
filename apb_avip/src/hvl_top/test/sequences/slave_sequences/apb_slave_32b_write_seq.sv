@@ -34,9 +34,12 @@ task apb_slave_32b_write_seq::body();
   req=apb_slave_tx::type_id::create("req");
   start_item(req);
   
-  if(!req.randomize()) begin
-    `uvm_fatal("APB","Rand failed");
-  end
+ // if(!req.randomize()) begin
+    //`uvm_fatal("APB","Rand failed");
+  //end
+if (!req.randomize() with {choose_packet_data == 0;}) begin
+  `uvm_fatal("APB", "Randomization failed");
+end
   req.print();
   finish_item(req);
 endtask : body

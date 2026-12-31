@@ -27,7 +27,7 @@ fdb_tool =
 [hb]
 postSimFile = /home/shreyasb/Desktop/project/AHB_APB/ahb-to-apb/bridge.vcd.fsdb
 syncTime = 0
-viewport = 0 0 1366 714 0 0 378 850
+viewport = 0 0 1366 714 0 0 237 1364
 interactiveMode = False
 viewType = Source
 simulatorMode = False
@@ -56,7 +56,7 @@ WaveformFile = /home/shreyasb/Desktop/project/AHB_APB/ahb-to-apb/bridge.vcd.fsdb
 UserActionNum = 0
 nMemWindowNum = 0
 [wave.0]
-viewPort = 0 25 1366 406 100 65
+viewPort = 0 25 1366 265 142 65
 primaryWindow = TRUE
 SessionFile = /home/shreyasb/Desktop/project/AHB_APB/ahb-to-apb/verdiLog/novas_autosave.ses.wave.0
 displayGrid = FALSE

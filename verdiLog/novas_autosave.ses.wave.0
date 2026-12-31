@@ -2,7 +2,7 @@ Magic 271485
 Revision Verdi_Q-2020.03-SP2-8
 
 ; Window Layout <x> <y> <width> <height> <signalwidth> <valuewidth>
-viewPort 0 25 1366 406 100 65
+viewPort 0 25 1366 265 142 65
 
 ; File list:
 ; openDirFile [-d delimiter] [-s time_offset] [-rf auto_bus_rule_file] path_name file_name
@@ -16,16 +16,16 @@ signalSpacing 5
 
 ; windowTimeUnit is used for zoom, cursor & marker
 ; waveform viewport range
-zoom 0.000000 166650.000000
+zoom 0.000000 590850.000000
 cursor 0.000000
 marker 0.000000
 
 ; user define markers
 ; userMarker time_pos marker_name color linestyle
 ; visible top row signal index
-top 0
+top 1
 ; marker line index
-markerPos 9
+markerPos 5
 
 ; event list
 ; addEvent event_name event_expression
@@ -47,15 +47,12 @@ curSTATUS ByChange
 
 addGroup "G1"
 activeDirFile "" "/home/shreyasb/Desktop/project/AHB_APB/ahb-to-apb/bridge.vcd.fsdb"
+addSignal -h 15 /tb_top/ahb_if/haddr[31:0]
+addSignal -h 15 -holdScope hwdata[31:0]
+addSignal -h 15 -holdScope hrdata[31:0]
 addSignal -h 15 /tb_top/apb_if_inst/paddr[31:0]
-addSignal -h 15 -holdScope penable
-addSignal -h 15 -holdScope pready
-addSignal -h 15 -holdScope pselx[0:0]
 addSignal -h 15 -holdScope pwdata[31:0]
-addSignal -h 15 /tb_top/DUT/PCLK
-addSignal -h 15 -holdScope PENABLE
-addSignal -h 15 -holdScope PREADY
-addSignal -h 15 -holdScope PSEL[7:0]
+addSignal -h 15 -holdScope prdata[31:0]
 addGroup "G2"
 
 ; getSignalForm Scope Hierarchy Status
@@ -71,7 +68,6 @@ SCOPE_LIST_BEGIN
 "/tb_top"
 "/tb_top/ahb_if"
 "/tb_top/apb_if_inst"
-"/tb_top/DUT"
 SCOPE_LIST_END
 
 GETSIGNALFORM_SCOPE_HIERARCHY_END
